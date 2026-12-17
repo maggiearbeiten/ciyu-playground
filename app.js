@@ -1349,14 +1349,6 @@ function startRenwu(){
 }
 
 
-/* 配色切換：預設男拔深藍白紅（白底），按掣換返舊配色比較，再按換回（只在今次開啟期間保留） */
-document.getElementById("themeToggle").addEventListener("click", function(){
-  var on = document.documentElement.getAttribute("data-theme") !== "dbs";
-  if(on) document.documentElement.setAttribute("data-theme", "dbs");
-  else document.documentElement.removeAttribute("data-theme");
-  this.setAttribute("aria-pressed", on ? "true" : "false");
-  this.textContent = on ? "男拔配色（深藍白紅）：開" : "男拔配色（深藍白紅）：關";
-});
 
 /* ================= 首次載入 ================= */
 renderWordsPage();
