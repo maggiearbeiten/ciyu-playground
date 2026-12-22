@@ -45,7 +45,7 @@
       '<button id="loginBtn" class="lg-btn" type="button">進 入</button>',
       '<p id="loginErr" class="lg-err" role="alert"></p>',
       '<p class="lg-hint">忘記登入碼？請向秋老師查詢。</p>',
-      '<div class="lg-foot">秋老師製作</div>',
+      '<div class="lg-foot">秋老師</div>',
     '</div>'
   ].join("");
   function startApp(st){
