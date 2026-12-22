@@ -53,6 +53,11 @@ p.lead{color:var(--muted); margin:0 0 16px; max-width:42em}
 }
 .hero svg.art{position:absolute; right:-10px; bottom:0; width:min(46%,380px); height:auto; opacity:.9; pointer-events:none}
 .hero .kicker{font-size:14px; font-weight:700; letter-spacing:.14em; color:#a9d8cb; margin:0 0 6px}
+/* 試玩暗門：標題平時同普通標題一樣，連㩒 5 下先出加星掣（見下方 JS）；
+   加大㩒嘅範圍方便手機連㩒，唔好選字／放大 */
+.hero .kicker,.hero h1{position:relative; z-index:1; user-select:none; -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+.hero .kicker{display:inline-block; padding:12px 16px 12px 0; margin:-12px 0 -6px}
 .hero h1{
   font-family:"Noto Serif TC","Songti TC",serif; font-weight:900;
   font-size:clamp(28px,6vw,44px); line-height:1.25; margin:0 0 8px; max-width:16em;
@@ -312,7 +317,80 @@ footer{color:var(--muted); font-size:14px; text-align:center; margin-top:44px}
   .wordtable .w{min-width:0}
 }
 
-/* ---------- 男拔配色（深藍／白色／紅色，淨配色不用校徽）——預設配色，白底 ---------- */
+
+/* ---------- 寵物系統（原型） ---------- */
+.pet-panel{
+  border:2px solid var(--teal); border-radius:24px; background:var(--panel);
+  box-shadow:var(--shadow); padding:18px; margin-bottom:18px;
+  display:grid; grid-template-columns:minmax(260px,1.05fr) 1fr; gap:18px; align-items:start;
+}
+.pet-scene{position:relative; border-radius:18px; overflow:hidden; border:2px solid var(--line); background:#eef4fb}
+.pet-scene .hearts{position:absolute; inset:0; pointer-events:none}
+.pet-scene .heart{position:absolute; color:var(--coral); font-size:22px; opacity:0; animation:heartFloat 1.6s ease-out forwards}
+@keyframes heartFloat{0%{opacity:0; transform:translateY(8px) scale(.6)}25%{opacity:1}100%{opacity:0; transform:translateY(-64px) scale(1.15)}}
+.pet-scene .food-fly{position:absolute; width:44px; height:44px; pointer-events:none; animation:foodFly .9s ease-in forwards}
+@keyframes foodFly{0%{opacity:0; transform:translate(70px,36px) scale(.7) rotate(-8deg)}20%{opacity:1}100%{opacity:0; transform:translate(0,0) scale(1) rotate(6deg)}}
+@keyframes petBounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-12px)}65%{transform:translateY(-4px)}}
+.pet-info h2{font-family:"Noto Serif TC",serif; font-weight:900; font-size:clamp(24px,4.5vw,32px); margin:0; line-height:1.3; color:var(--teal)}
+.pet-stage{display:inline-block; margin-left:8px; vertical-align:middle; font-size:14px; font-weight:900;
+  background:var(--teal-soft); border:2px solid var(--teal); border-radius:999px; padding:1px 12px; color:var(--ink)}
+.pet-bubble{
+  position:relative; background:var(--panel2); border:2px solid var(--line); border-radius:16px;
+  padding:10px 14px; margin:12px 0; font-weight:700;
+}
+.pet-bubble::before{content:""; position:absolute; left:-9px; top:22px; width:14px; height:14px;
+  background:var(--panel2); border-left:2px solid var(--line); border-bottom:2px solid var(--line); transform:rotate(45deg)}
+.pet-stat{display:flex; align-items:center; gap:10px; margin:8px 0; font-weight:900; font-size:15px}
+.pet-stat .lab{min-width:4.6em}
+.pet-stat .val{color:var(--muted); font-weight:700; min-width:3.2em; text-align:right}
+.pet-stat .star-note{color:var(--muted); font-weight:700; font-size:13px}
+.meter{flex:1; height:14px; background:var(--teal-soft); border-radius:999px; overflow:hidden}
+.meter i{display:block; height:100%; background:var(--teal); border-radius:999px; transition:width .5s ease}
+.pet-next{color:var(--teal); font-size:15px; font-weight:900; margin:4px 0 12px}
+.pet-actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+/* 試玩加星掣平時 hidden，暗門／?trial=1 解鎖後要一眼見到，先試戴到飾物 */
+.pet-actions .trial{margin-left:auto; background:#fff3cf; border:2px solid #e8a91c; color:#7a5200;
+  font-size:15px; font-weight:900; border-radius:999px; min-height:44px; padding:8px 16px; cursor:pointer}
+.pet-actions .trial + .trial{margin-left:0}
+.pet-actions .trial[hidden]{display:none!important}
+.pet-actions .trial.unlocked{animation:trialPop .55s cubic-bezier(.34,1.5,.64,1)}
+@keyframes trialPop{0%{transform:scale(.7)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+/* 常駐「重新揀寵物」：紅邊淺紅底，一眼見到，又同一般按鈕分得開（㩒咗要先確認） */
+.pet-actions .reset-pet{border-color:var(--coral); color:var(--coral); background:var(--coral-soft)}
+.shop{grid-column:1 / -1; border-top:2px dashed var(--line); padding-top:16px}
+.shop h3{font-family:"Noto Serif TC",serif; font-weight:900; font-size:22px; margin:0 0 4px; color:var(--teal)}
+.shop p{color:var(--muted); margin:0 0 12px}
+.foodgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+.food{border:2px solid var(--line); border-radius:18px; padding:16px; text-align:center; background:var(--panel)}
+.food svg{width:56px; height:56px}
+.food .fname{font-family:"Noto Serif TC",serif; font-weight:900; font-size:21px; display:block; margin-top:4px}
+.food .fdesc{color:var(--muted); font-size:14px; display:block; margin:2px 0 10px}
+.food .btn{width:100%}
+.pet-say{display:flex; gap:10px; align-items:flex-start; margin-top:12px}
+.pet-say .avatar{flex:none; width:52px; height:52px; border-radius:50%; background:#eef4fb; border:2px solid var(--line); overflow:hidden}
+.pet-say .bubble{background:#fff; border:2px solid var(--line); border-radius:14px; padding:8px 12px; font-weight:700}
+.result .pet-say{justify-content:center; text-align:left; max-width:30em; margin:12px auto}
+.pet-modal{position:fixed; inset:0; background:rgba(7,26,58,.55); display:flex; align-items:center; justify-content:center;
+  padding:16px; z-index:50}
+.pet-modal .card{background:#fff; border-radius:24px; border:2px solid var(--teal); max-width:560px; width:100%;
+  padding:24px; box-shadow:var(--shadow); max-height:92vh; overflow:auto}
+.pet-modal h2{font-family:"Noto Serif TC",serif; font-weight:900; font-size:28px; margin:0 0 6px; color:var(--teal)}
+.pet-modal p{color:var(--muted); margin:0 0 16px}
+.pickgrid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px}
+.pickpet{border:2px solid var(--line); background:var(--panel2); border-radius:18px; padding:12px; text-align:center}
+.pickpet .t{font-family:"Noto Serif TC",serif; font-weight:900; font-size:22px; display:block}
+.pickpet[aria-pressed="true"]{border-color:var(--teal); background:var(--teal-soft)}
+.pet-modal label{font-weight:900; display:block; margin-bottom:6px}
+.pet-modal input{width:100%; min-height:52px; border:2px solid var(--teal); border-radius:14px; padding:8px 14px;
+  font-family:"Noto Serif TC",serif; font-weight:900; font-size:22px; margin-bottom:16px}
+.pet-modal .row{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap}
+@media (max-width:760px){
+  .pet-panel{grid-template-columns:1fr; padding:14px}
+  .foodgrid{grid-template-columns:1fr}
+  .pet-bubble::before{left:26px; top:-9px; border:none; border-left:2px solid var(--line); border-top:2px solid var(--line)}
+}
+
+/* ---------- 深藍／白色／紅色，白底 ---------- */
 html[data-theme="dbs"]{
   --bg:#ffffff; --panel:#ffffff; --panel2:#f2f5fa; --ink:#10233f; --muted:#5a6b82;
   --teal:#0a2a5e; --teal-dark:#071a3a; --teal-soft:#dbe6f5;
@@ -328,7 +406,269 @@ html[data-theme="dbs"] .hero svg.art path:nth-of-type(2){fill:#071a3a}
 html[data-theme="dbs"] .hero svg.art path:nth-of-type(3),
 html[data-theme="dbs"] .hero svg.art path:nth-of-type(4){stroke:#9db9e2}
 html[data-theme="dbs"] .chip .star{color:#ff8fa0}
-button.chip.theme-toggle{min-height:44px}
+
+/* ---------- A 方案配色（Maggie 揀定）：深藍標題／主要按鈕 + 暖白底 +
+   天空藍／薄荷綠／暖黃點綴，圓角加大，星星雲朵圖案；紅色只留答案／強調 ---------- */
+html[data-theme="dbs"]{
+  --bg:#fffaf2; --panel:#ffffff; --panel2:#fff6e8; --ink:#16324f; --muted:#5f7285;
+  --teal:#0a2a5e; --teal-dark:#071a3a; --teal-soft:#dceffb;
+  --coral:#c8102e; --coral-soft:#fde8ec; --gold:#c47b08; --gold-soft:#fff3d6;
+  --good:#177a4c; --good-soft:#dff5e8; --bad:#c23b2e; --bad-soft:#fde8ec;
+  --line:#c9ddef; --shadow:0 12px 30px rgba(10,42,94,.13);
+  --sky:#5db6dd; --sky-soft:#e3f2fb; --mint:#4cb98a; --mint-soft:#e2f5ea;
+  --sun:#ffc95e; --sun-soft:#fff3d6;
+}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle, rgba(93,182,221,.20) 2.2px, transparent 2.6px),
+    radial-gradient(circle, rgba(255,201,94,.28) 2px, transparent 2.4px),
+    radial-gradient(circle, rgba(76,185,138,.16) 1.8px, transparent 2.2px);
+  background-size:150px 150px, 210px 210px, 260px 260px;
+  background-position:0 0, 70px 90px, 130px 40px;
+}
+h2.sec{color:var(--teal)}
+/* 圓角加大 */
+.hero{border-radius:32px}
+.entry{border-radius:28px}
+.lesson-btn,.part,.topic,.catcard,.wordtable{border-radius:24px}
+.quizbox{border-radius:28px}
+.opt,.method-btn,.wordbtn,.charbtn,.slot{border-radius:18px}
+.pet-panel{border-radius:32px}
+.pet-scene{border-radius:24px}
+.food{border-radius:24px}
+.pet-modal .card{border-radius:32px}
+.placeholder,.empty{border-radius:28px}
+.wrong-entry{border-radius:24px}
+.btn{border-radius:999px}
+/* Hero：深藍身份 + 星星點綴 */
+html[data-theme="dbs"] .hero{
+  background:
+    radial-gradient(circle, rgba(255,201,94,.85) 2px, transparent 2.6px) 24px 22px/110px 90px,
+    radial-gradient(circle, rgba(255,255,255,.7) 1.6px, transparent 2.2px) 70px 54px/140px 110px,
+    linear-gradient(150deg,#071a3a 0%,#0a2a5e 55%,#14509e 100%);
+}
+html[data-theme="dbs"] .hero .kicker{color:var(--sun)}
+html[data-theme="dbs"] .hero svg.art circle{fill:var(--sun)}
+html[data-theme="dbs"] .hero svg.art path:nth-of-type(1){fill:#14509e}
+html[data-theme="dbs"] .hero svg.art path:nth-of-type(2){fill:#0a2a5e}
+html[data-theme="dbs"] .hero svg.art path:nth-of-type(3),
+html[data-theme="dbs"] .hero svg.art path:nth-of-type(4){stroke:#a9d8f0}
+html[data-theme="dbs"] .chip .star{color:var(--sun)}
+.chip{background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.45)}
+/* 首頁入口卡：天空藍／薄荷綠／暖黃 */
+.entry{border-width:3px}
+.entry::after{content:"★"; position:absolute; right:16px; top:8px; font-size:30px; opacity:.55; pointer-events:none}
+.entry:nth-child(1){background:var(--sky-soft); border-color:var(--sky)}
+.entry:nth-child(1)::after{color:var(--sky)}
+.entry:nth-child(2){background:var(--mint-soft); border-color:var(--mint)}
+.entry:nth-child(2)::after{color:var(--mint)}
+.entry:nth-child(3){background:var(--sun-soft); border-color:#f0b84a}
+.entry:nth-child(3)::after{color:#f0b84a}
+.entry:hover{filter:brightness(1.03)}
+.entry .go{background:#fff; border:2px solid var(--teal); border-radius:999px; padding:4px 16px; margin-top:auto}
+.entry .desc{margin-bottom:14px}
+.wrong-entry{border:3px dashed var(--mint); background:#fff}
+.wrong-entry .count{background:var(--teal)}
+/* 寵物區 */
+.pet-panel{border:3px solid var(--sky); background:linear-gradient(160deg,#ffffff 0%,var(--sky-soft) 130%)}
+.pet-scene{border-color:var(--sky)}
+.pet-stage{background:var(--sun-soft); border-color:#f0b84a}
+.pet-bubble{background:#fff; border-color:var(--sky)}
+.pet-bubble::before{background:#fff; border-color:var(--sky)}
+.meter{background:#e8eef5}
+.meter i{background:linear-gradient(90deg,var(--sky),var(--mint))}
+.btn.coral{background:#ffb84d; border-color:#e89a2e; color:#5a3a00}
+.btn.coral:hover{filter:brightness(1.05)}
+.food:nth-child(1){background:var(--sky-soft); border-color:var(--sky)}
+.food:nth-child(2){background:var(--mint-soft); border-color:var(--mint)}
+.food:nth-child(3){background:var(--sun-soft); border-color:#f0b84a}
+.pickpet{background:var(--sky-soft)}
+.pickpet:nth-child(2){background:var(--sun-soft)}
+.pickpet[aria-pressed="true"]{border-color:var(--teal); background:#fff; box-shadow:0 0 0 3px var(--sun)}
+/* 練習入口／專題卡 */
+.part .num,.topic .num{background:var(--sky); color:#fff}
+.part:nth-child(2) .num,.topic:nth-child(3n+2) .num{background:var(--mint)}
+.part:nth-child(3) .num,.topic:nth-child(3n) .num{background:#f0b84a}
+.part:nth-child(4) .num{background:var(--teal)}
+.part:hover,.topic:hover,.lesson-btn:hover{border-color:var(--sky); background:var(--sky-soft)}
+.lesson-btn[aria-pressed="true"]{border-color:var(--teal); background:var(--sun-soft)}
+.soon-tag,.src-tag{background:var(--sun-soft); border-color:#f0b84a}
+.catcard{background:#fff}
+.catcard:nth-child(odd){background:var(--mint-soft)}
+.catcard:nth-child(even){background:var(--sky-soft)}
+.catcard .formula{background:#fff}
+.wordtable{background:#fff}
+.starchip{background:var(--sun-soft); border-color:#f0b84a}
+.starchip .star{color:var(--gold)}
+/* 練習頁 */
+.bar{background:#e8eef5}
+.bar i{background:linear-gradient(90deg,var(--sky),var(--mint))}
+.opt{background:#fff}
+.opt .letter{background:var(--sky-soft); color:var(--teal)}
+.opt:hover:not(:disabled){border-color:var(--sky); background:var(--sky-soft)}
+.opt.right{background:var(--good-soft); border-color:var(--good)}
+.opt.right .letter{background:var(--good); color:#fff}
+.opt.wrong{background:var(--bad-soft); border-color:var(--bad)}
+.method-btn{background:#fff}
+.method-btn[aria-pressed="true"]{border-color:var(--teal); background:var(--sun-soft); color:var(--teal)}
+.wordbtn,.charbtn{background:var(--panel2)}
+.slot{background:var(--sun-soft); border-color:#f0b84a; color:#7a5200}
+.slot.filled{background:#fff}
+.defhint{background:var(--sky-soft)}
+.feedback.good{background:var(--good-soft)}
+.feedback.bad{background:var(--bad-soft)}
+.result .stars{color:#e89a2e}
+.passage{background:var(--panel2)}
+.pet-say .avatar{background:var(--sky-soft); border-color:var(--sky)}
+.pet-say .bubble{border-color:var(--sky)}
+/* 寵物小房間（寫實溫馨房間圖） */
+.pet-panel{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media (max-width:760px){
+  .pet-panel{grid-template-columns:minmax(0,1fr)}
+  .pet-modal .card{max-width:100%}
+}
+.pet-scene{background:#dff1fb; aspect-ratio:4/3; transition:aspect-ratio .9s ease; cursor:pointer; box-shadow:0 8px 24px rgba(10,42,94,.16);
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+.pet-scene:focus-visible{outline:3px solid var(--sun); outline-offset:2px}
+.pet-scene img.pet-photo{display:block; width:100%; height:100%; object-fit:cover; object-position:11% 50%; pointer-events:none;
+  transform:scale(var(--pet-zoom,1)); transform-origin:48% 66%;
+  transition:transform .9s cubic-bezier(.34,1.3,.64,1);
+  user-select:none; -webkit-user-drag:none}
+/* 戴飾物連 BB 圖係落雪動畫版，另加輕微呼吸放大，成幅圖有生氣；
+   彈跳／進食動畫進行時讓路（:not），減少動態設定下全站 animation 已停用 */
+@keyframes petBreathe{from{transform:scale(var(--pet-zoom,1)) translateY(0)}
+  to{transform:scale(calc(var(--pet-zoom,1) * 1.01)) translateY(-.45%)}}
+.pet-scene[data-wearing][data-stage^="baby"]:not(.playing):not(.bouncing):not(.eating) img.pet-photo{
+  animation:petBreathe 2.6s ease-in-out infinite alternate}
+/* 圖面保持乾淨：成長階段只顯示在圖下方名字旁徽章（#petStage），唔再喺圖上疊字遮住寵物同 BB */
+.pet-scene[data-stage="adult"]{border-color:#4cb98a}
+.pet-scene[data-stage="chubby"]{border-color:#f0a51f; box-shadow:0 8px 26px rgba(232,137,12,.4)}
+.pet-scene[data-stage="baby"]{border-color:#e87a95; box-shadow:0 8px 26px rgba(217,79,112,.4)}
+.pet-scene[data-stage="baby2"]{border-color:#d97ab5; box-shadow:0 8px 26px rgba(194,67,143,.4)}
+/* BB 越多畫面越闊，成屋 BB 先睇得晒（圖本身闊幅，4:3 會裁走兩邊 BB） */
+.pet-scene[data-stage="baby6"]{aspect-ratio:16/10; border-color:#a582e0; box-shadow:0 8px 26px rgba(123,79,201,.4)}
+.pet-scene[data-stage="baby12"]{aspect-ratio:19/10; border-color:#d9a83c; box-shadow:0 8px 30px rgba(168,110,0,.45)}
+@keyframes stagePop{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-3deg)}65%{transform:scale(1.18) rotate(2deg)}100%{transform:scale(1)}}
+.pet-stage.pop{animation:stagePop .9s ease}
+/* 成長慶祝泡泡：比餵食泡泡更大、暖黃底，停留耐啲 */
+.pet-scene .tap-say.grow-say{z-index:7; max-width:82%; font-size:19px; padding:12px 16px;
+  background:#fff6d8; border:3px solid #f0a51f; border-radius:20px;
+  box-shadow:0 12px 28px rgba(232,137,12,.45)}
+.pet-scene .tap-say.grow-say::after{content:""; position:absolute; left:38px; bottom:-10px;
+  width:16px; height:16px; background:#fff6d8;
+  border-right:3px solid #f0a51f; border-bottom:3px solid #f0a51f;
+  transform:rotate(45deg); border-bottom-right-radius:4px}
+@media (max-width:760px){
+  .pet-scene .tap-say.grow-say{max-width:88%; font-size:17.5px}
+}
+.pet-scene > *{pointer-events:none}
+.pet-scene .tap-say{position:absolute; left:12px; top:12px; z-index:3; max-width:60%;
+  background:rgba(255,255,255,.96); border:2px solid var(--sky); border-radius:16px;
+  padding:8px 12px; font-weight:900; color:var(--teal); font-size:15px; line-height:1.45;
+  box-shadow:0 6px 18px rgba(10,42,94,.18); opacity:0; transform:translateY(-6px) scale(.96);
+  transition:opacity .18s ease, transform .18s ease}
+.pet-scene .tap-say.show{opacity:1; transform:translateY(0) scale(1)}
+/* 餵食講嘢：泡泡更大、層級最高，食物／心心／提示都遮唔住，手機一眼睇清 */
+.pet-scene .tap-say.feed-say{z-index:6; max-width:74%; font-size:17px; padding:10px 14px;
+  border-width:2.5px; border-radius:18px; box-shadow:0 10px 24px rgba(10,42,94,.28)}
+.pet-scene .tap-say.feed-say::after{content:""; position:absolute; left:34px; bottom:-9px;
+  width:14px; height:14px; background:rgba(255,255,255,.96);
+  border-right:2.5px solid var(--sky); border-bottom:2.5px solid var(--sky);
+  transform:rotate(45deg); border-bottom-right-radius:4px}
+@media (max-width:760px){
+  .pet-scene .tap-say.feed-say{max-width:82%; font-size:16.5px}
+}
+.pet-scene .tap-heart{position:absolute; z-index:3; color:#e63950; font-size:26px; line-height:1;
+  text-shadow:0 2px 6px rgba(255,255,255,.9); opacity:0; animation:tapHeart 1.15s ease-out forwards}
+.pet-scene .tap-heart.star{color:#f0a51f; font-size:22px}
+@keyframes tapHeart{0%{opacity:0; transform:translate(-50%,-50%) scale(.5)}
+  22%{opacity:1; transform:translate(-50%,-90%) scale(1.25)}
+  100%{opacity:0; transform:translate(calc(-50% + var(--drift,0px)),-260%) scale(1)}}
+/* 㩒寵物／餵食開心彈跳：成個房間框跳起搖擺 + 圖入面放大扭動，幅度要一眼睇得出 */
+@keyframes petPlayScene{
+  0%,100%{transform:translateY(0) rotate(0deg); box-shadow:0 8px 24px rgba(10,42,94,.16)}
+  22%{transform:translateY(-20px) rotate(-1.8deg); box-shadow:0 22px 34px rgba(10,42,94,.28)}
+  42%{transform:translateY(3px) rotate(1.4deg) scale(1.01,.985); box-shadow:0 6px 18px rgba(10,42,94,.18)}
+  62%{transform:translateY(-13px) rotate(1.1deg); box-shadow:0 18px 30px rgba(10,42,94,.25)}
+  80%{transform:translateY(1px) rotate(-.7deg); box-shadow:0 7px 20px rgba(10,42,94,.17)}}
+@keyframes petPlayImg{
+  0%,100%{transform:scale(var(--pet-zoom,1.02)) rotate(0deg) translateY(0)}
+  22%{transform:scale(calc(var(--pet-zoom,1.02) * 1.1)) rotate(-2.4deg) translateY(-8px)}
+  42%{transform:scale(calc(var(--pet-zoom,1.02) * 1.04)) rotate(2deg) translateY(3px)}
+  62%{transform:scale(calc(var(--pet-zoom,1.02) * 1.08)) rotate(1.6deg) translateY(-6px)}
+  80%{transform:scale(calc(var(--pet-zoom,1.02) * 1.02)) rotate(-1deg) translateY(1px)}}
+.pet-scene.playing{animation:petPlayScene .9s cubic-bezier(.34,1.35,.64,1); position:relative; z-index:2}
+.pet-scene.playing img.pet-photo{animation:petPlayImg .9s ease}
+@keyframes petBounceImg{0%,100%{transform:scale(var(--pet-zoom,1.02)) translateY(0)}
+  35%{transform:scale(var(--pet-zoom,1.02)) translateY(-12px)}
+  65%{transform:scale(var(--pet-zoom,1.02)) translateY(-4px)}}
+.pet-scene.bouncing img.pet-photo{animation:petBounceImg .9s ease}
+@keyframes petEat{0%,100%{transform:scale(var(--pet-zoom,1.02)) rotate(0deg) translateY(0)}
+  30%{transform:scale(var(--pet-zoom,1.02)) rotate(1.6deg) translateY(5px)}
+  60%{transform:scale(var(--pet-zoom,1.02)) rotate(-1deg) translateY(2px)}}
+.pet-scene.eating img.pet-photo{animation:petEat .55s ease-in-out 3}
+.pet-scene .food-fly{width:44px; height:44px; margin:-22px 0 0 -22px; z-index:2}
+.pet-scene .hearts{z-index:2}
+.pickpet{padding:10px}
+.pickpet img{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; object-position:11% 50%; border-radius:14px; margin-bottom:8px}
+.pet-say .avatar img{width:100%; height:100%; object-fit:cover; object-position:12% 50%; display:block; transform:scale(2.3)}
+@keyframes foodFly{0%{opacity:0; transform:translate(90px,-70px) scale(.7) rotate(-10deg)}
+  25%{opacity:1}70%{opacity:1; transform:translate(0,0) scale(1) rotate(6deg)}
+  100%{opacity:0; transform:translate(0,6px) scale(.85) rotate(6deg)}}
+/* 食物店暖房風食物圖（同寵物小房間同一畫風，800×600 裁切，主體完整） */
+.food{display:flex; flex-direction:column; padding:12px 12px 16px}
+.food-photo{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:16px;
+  box-shadow:0 6px 16px rgba(10,42,94,.16); user-select:none; -webkit-user-drag:none}
+.food-body{display:flex; flex-direction:column; flex:1}
+.food .fname{margin-top:10px}
+.food .btn{margin-top:auto}
+/* 餵食飛圖：透明底橢圓柔邊裁切（assets/food-{cat|dog}-{id}-fly.webp），
+   無方框、無白邊，靠 drop-shadow 浮起 */
+.pet-scene .food-fly{width:104px; height:78px; margin:-39px 0 0 -52px}
+.pet-scene .food-fly img{display:block; width:100%; height:100%; object-fit:contain;
+  filter:drop-shadow(0 10px 12px rgba(60,35,10,.45)); user-select:none; -webkit-user-drag:none}
+@media (max-width:760px){
+  .food{display:grid; grid-template-columns:132px minmax(0,1fr); gap:12px;
+    align-items:center; text-align:left; padding:10px}
+  .food-photo{border-radius:14px}
+  .food .fname{margin-top:0; font-size:20px}
+  .food .fdesc{margin-bottom:8px; font-size:13px; white-space:nowrap}
+  .food .btn{padding:8px 10px; font-size:15px}
+}
+
+/* 飾物店：買咗永久擁有；戴緊嗰件換成真戴圖做場景圖
+   （assets/pet-{cat|dog}-worn-{id}.webp；已生 BB 用連 BB 版
+   pet-{cat|dog}-worn-{id}-{baby|baby2|baby6|baby12}.webp，
+   飾物真係戴上身，唔用透明貼圖疊加，BB 唔會唔見） */
+.accessorygrid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+.accessory{position:relative; display:flex; flex-direction:column; border:2px solid var(--line);
+  border-radius:24px; padding:12px 12px 16px; text-align:center; background:var(--panel)}
+.accessory:nth-child(3n+1){background:var(--sky-soft); border-color:var(--sky)}
+.accessory:nth-child(3n+2){background:var(--mint-soft); border-color:var(--mint)}
+.accessory:nth-child(3n){background:var(--sun-soft); border-color:#f0b84a}
+.accessory.owned{border-color:var(--mint)}
+.accessory.wearing{border-color:#e89a2e; box-shadow:0 0 0 3px var(--sun), 0 10px 24px rgba(232,154,46,.28)}
+.accessory-photo{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:16px;
+  box-shadow:0 6px 16px rgba(10,42,94,.16); user-select:none; -webkit-user-drag:none}
+.accessory .aname{font-family:"Noto Serif TC",serif; font-weight:900; font-size:21px; display:block; margin-top:10px}
+.accessory .adesc{color:var(--muted); font-size:14px; display:block; margin:2px 0 10px}
+.accessory .btn{width:100%; margin-top:auto}
+.accessory .wear-tag{position:absolute; right:10px; top:10px; z-index:1; background:#e89a2e; color:#fff;
+  font-size:13px; font-weight:900; border:2px solid #fff; border-radius:999px; padding:2px 10px;
+  box-shadow:0 4px 12px rgba(10,42,94,.25)}
+/* 戴緊飾物時講嘢泡泡移去右邊，唔遮頭頂皇冠／蝴蝶結／頭套 */
+.pet-scene[data-wearing] .tap-say{left:auto; right:12px; max-width:52%}
+.pet-scene[data-wearing] .tap-say::after{display:none}
+@media (max-width:760px){
+  .accessorygrid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  .accessory{padding:9px 9px 12px; border-radius:20px}
+  .accessory-photo{border-radius:13px}
+  .accessory .aname{font-size:18px; margin-top:7px}
+  .accessory .adesc{font-size:12.5px; margin-bottom:8px}
+  .accessory .btn{padding:8px 6px; font-size:14.5px}
+}
+
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important; transition:none!important}
   html{scroll-behavior:auto}
@@ -340,6 +680,38 @@ button.chip.theme-toggle{min-height:44px}
 
   <!-- ================= 首頁 ================= -->
   <section class="view active" id="view-home">
+
+    <!-- 寵物區（原型） -->
+    <div class="pet-panel" id="petPanel">
+      <div class="pet-scene" id="petScene" role="button" tabindex="0" aria-label="㩒吓寵物同佢玩"></div>
+      <div class="pet-info">
+        <h2><span id="petName">我的寵物</span><span class="pet-stage" id="petStage">幼年</span></h2>
+        <div class="pet-bubble" id="petBubble" role="status">你好！</div>
+        <div class="pet-stat"><span class="lab">★ 累計星星</span><span id="petTotalStarCount">0</span><span class="val" style="text-align:left">顆</span><span class="star-note">龍虎榜排名，永不減少</span></div>
+        <div class="pet-stat"><span class="lab">★ 可用星星</span><span id="petStarCount">0</span><span class="val" style="text-align:left">顆</span><span class="star-note">用來換食物或買飾物</span></div>
+        <div class="pet-stat"><span class="lab">成長點數</span>
+          <span class="meter"><i id="growthBar" style="width:0%"></i></span>
+          <span class="val" id="growthVal">0</span></div>
+        <p class="pet-next" id="petNext"></p>
+        <div class="pet-actions">
+          <button type="button" class="btn coral" id="shopToggle" aria-expanded="false">食物店</button>
+          <button type="button" class="btn coral" id="accessoryToggle" aria-expanded="false">飾物店</button>
+          <button type="button" class="btn" id="renameBtn">改名字</button>
+          
+        </div>
+      </div>
+      <div class="shop" id="petShop" hidden>
+        <h3>食物店</h3>
+        <p id="shopLead">用星星換食物餵寵物，成長點數會增加，牠會慢慢長大。</p>
+        <div class="foodgrid" id="foodGrid"></div>
+      </div>
+      <div class="shop" id="accessoryShop" hidden>
+        <h3>飾物店</h3>
+        <p id="accessoryLead">用可用星星買飾物，買下後永久擁有，可以隨時換戴或除下。</p>
+        <div class="accessorygrid" id="accessoryGrid"></div>
+      </div>
+    </div>
+
     <header class="hero">
       <svg class="art" viewBox="0 0 380 190" aria-hidden="true">
         <circle cx="308" cy="46" r="26" fill="#ffc95e" opacity=".9"/>
@@ -348,11 +720,11 @@ button.chip.theme-toggle{min-height:44px}
         <path d="M40 190 q6-52 -4-84 M52 190 q10-44 2-72" stroke="#a9d8cb" stroke-width="4" fill="none" stroke-linecap="round"/>
         <path d="M36 118 q-16-10-26-4 M38 132 q16-12 28-6" stroke="#a9d8cb" stroke-width="4" fill="none" stroke-linecap="round"/>
       </svg>
-      <p class="kicker">語文加油站 · P.5</p>
-      <h1>中文温習站</h1>
-      <p class="sub">選擇一個部分開始温習。答對題目可以得到星星，答錯的題目會收進錯題簿，之後可以重練。</p>
+      <p class="kicker" id="siteTitle">語文加油站 · P.5</p>
+      <h1 id="siteHeading">中文温習站</h1>
+      <p class="sub">選擇一個部分開始温習。答對題目可以得到星星，換食物餵寵物或買飾物給牠；一組練習全部答對，額外多得 5 顆星星。答錯的題目會收進錯題簿，之後可以重練。</p>
       <div class="chips">
-        <span class="chip"><span class="star" id="starIcon">★</span> 我的星星：<span id="starCount">0</span></span>
+        <span class="chip"><span class="star" id="starIcon">★</span> 累計星星：<span id="starCount">0</span> · 可用星星：<span id="availStarCount">0</span></span>
       </div>
     </header>
 
@@ -709,8 +1081,41 @@ button.chip.theme-toggle{min-height:44px}
   </section>
 
   <footer>語文加油站 P.5</footer>
+
+  <!-- 揀寵物／改名字彈窗（原型） -->
+  <div class="pet-modal" id="petModal" hidden role="dialog" aria-modal="true" aria-labelledby="petModalTitle">
+    <div class="card">
+      <h2 id="petModalTitle">選擇你的寵物</h2>
+      <p id="petModalLead">揀一隻寵物陪你温習。答對題目賺星星，換食物餵牠，牠會慢慢長大。</p>
+      <div class="pickgrid" id="pickGrid">
+        <button type="button" class="pickpet" data-pet-type="cat" aria-pressed="false"></button>
+        <button type="button" class="pickpet" data-pet-type="dog" aria-pressed="false"></button>
+      </div>
+      <label for="petNameInput">寵物的名字</label>
+      <input id="petNameInput" type="text" maxlength="8" autocomplete="off" placeholder="例如：小白">
+      <div class="row">
+        <button type="button" class="btn" id="petModalCancel" hidden>取消</button>
+        <button type="button" class="btn primary" id="petModalConfirm" disabled>就是牠了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重新揀寵物確認彈窗：確定先清除存檔，取消乜都唔郁 -->
+  <div class="pet-modal" id="petResetModal" hidden role="alertdialog" aria-modal="true"
+       aria-labelledby="petResetTitle" aria-describedby="petResetLead">
+    <div class="card">
+      <h2 id="petResetTitle">重新揀寵物</h2>
+      <p id="petResetLead">重新揀會清除星星同成長，確定嗎？</p>
+      <div class="row">
+        <button type="button" class="btn" id="petResetCancel">取消</button>
+        <button type="button" class="btn coral" id="petResetConfirm">確定重新揀</button>
+      </div>
+    </div>
+  </div>
+
 </div>
 
+<script src="assets-guard.js"></script>
 <script src="students.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>

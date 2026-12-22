@@ -14,4 +14,3 @@ var STUDENTS = [
   {code: "8888", name: "Tees"},
   {code: "5739", name: "源德熙"}
 ];
-var BOARD_TOPIC = "yuwen-p5-v2-2026";

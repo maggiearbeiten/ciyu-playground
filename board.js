@@ -1,4 +1,4 @@
-/* 龍虎榜：Cloudflare Worker + KV（成績永久保存，唔會過期） */
+/* 龍虎榜：Cloudflare Worker + KV（累計星星排名，永久保存） */
 var BOARD_API = "https://p5-board.maggiep5.workers.dev";
 
 function boardCard(){
@@ -9,7 +9,7 @@ function boardCard(){
   d.style.cssText = "margin:18px 16px 28px;padding:16px;border-radius:16px;background:#f4f8f6;border:1px solid #cfded8";
   d.innerHTML =
     '<h2 style="margin:0 0 6px;font-size:18px;color:#0e5f58">🏆 累積星星龍虎榜</h2>' +
-    '<p style="margin:0 0 8px;font-size:13px;color:#5c726c">按累積星星排；成績永久保存。錯題重練不計。</p>' +
+    '<p style="margin:0 0 8px;font-size:13px;color:#5c726c">按累計星星排；買食物／飾物唔會影響排名。</p>' +
     '<div id="boardList" style="font-size:14px;color:#17332f">載入中……</div>' +
     '<button id="boardRefresh" style="margin-top:10px;padding:8px 14px;border:1px solid #cfded8;background:#fff;border-radius:10px;font-size:14px">更新排行榜</button>';
   home.appendChild(d);
@@ -19,7 +19,9 @@ function boardCard(){
 
 function submitScore(label, right, total){
   if(!window.S) return;
-  var body = {name: window.S.name, label: label, right: right, total: total, stars: (typeof stars === "number" ? stars : 0)};
+  var body = {name: window.S.name, label: label, right: right, total: total,
+              totalStars: (typeof totalStars === "number" ? totalStars : 0),
+              stars: (typeof stars === "number" ? stars : 0)};
   fetch(BOARD_API + "/api/score", {
     method: "POST",
     headers: {"Content-Type": "application/json"},

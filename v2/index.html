@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dbs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>語文加油站 P.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --panel:#ffffff; --panel2:#f4f8f6; --ink:#17332f; --muted:#5c726c;
+  --teal:#0e5f58; --teal-dark:#0a4540; --teal-soft:#d9ebe5;
+  --coral:#d9532b; --coral-soft:#fbe7de; --gold:#b97a14; --gold-soft:#fbf0da;
+  --good:#1c7c4d; --good-soft:#e0f2e6; --bad:#c23b2e; --bad-soft:#fbe6e2;
+  --line:#cfded8; --shadow:0 10px 28px rgba(14,69,64,.12);
+}
+/* 底色一律白色：不跟隨手機深色模式，避免變成黑底 */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans TC","PingFang HK","Microsoft JhengHei",sans-serif;
+  font-size:17px; line-height:1.65;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font:inherit; cursor:pointer; min-height:44px}
+input{font:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1020px;margin:0 auto;padding:18px 16px 64px}
+section.view{display:none}
+section.view.active{display:block}
+h2.sec{
+  font-family:"Noto Serif TC","Songti TC",serif; font-weight:900;
+  font-size:clamp(24px,4.5vw,32px); margin:14px 0 4px; line-height:1.35;
+}
+p.lead{color:var(--muted); margin:0 0 16px; max-width:42em}
+.btn{
+  border:2px solid var(--teal); background:var(--panel); color:var(--teal);
+  border-radius:999px; padding:8px 18px; font-weight:700;
+}
+.btn.primary{background:var(--teal); color:#fff}
+.btn.coral{background:var(--coral); border-color:var(--coral); color:#fff}
+.btn:disabled{opacity:.45; cursor:default}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative; overflow:hidden; border-radius:24px; color:#f2f8f5;
+  background:linear-gradient(150deg,#0a4540 0%,#0e5f58 58%,#14766a 100%);
+  padding:30px 26px 26px; box-shadow:var(--shadow);
+}
+.hero svg.art{position:absolute; right:-10px; bottom:0; width:min(46%,380px); height:auto; opacity:.9; pointer-events:none}
+.hero .kicker{font-size:14px; font-weight:700; letter-spacing:.14em; color:#a9d8cb; margin:0 0 6px}
+.hero h1{
+  font-family:"Noto Serif TC","Songti TC",serif; font-weight:900;
+  font-size:clamp(28px,6vw,44px); line-height:1.25; margin:0 0 8px; max-width:16em;
+}
+.hero p.sub{margin:0 0 18px; color:#d3eae2; max-width:30em; position:relative; z-index:1}
+.chips{display:flex; flex-wrap:wrap; gap:8px; position:relative; z-index:1}
+.chip{
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35);
+  border-radius:999px; padding:5px 14px; font-size:15px; font-weight:700; color:#f2f8f5;
+}
+.chip .star{color:#ffc95e}
+button.chip{min-height:36px}
+
+/* ---------- 首頁三個入口：課文詞語／成語／語文運用同一顏色、同一大小、標題同一高度 ----------
+   卡片用 flex 由頂排起，避免按鈕預設把較短內容垂直置中，令標題高低不一；
+   grid-auto-rows:1fr 令三張卡（桌面並排、手機直排）高度一致。 */
+.entries{display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:1fr; gap:14px; margin-top:18px}
+.entry{
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start;
+  width:100%; height:100%;
+  text-align:left; border:2px solid var(--teal); background:var(--panel); color:var(--ink);
+  border-radius:22px; padding:24px 24px 20px; box-shadow:0 3px 10px rgba(14,69,64,.06);
+  position:relative; overflow:hidden;
+}
+.entry:hover{background:var(--panel2)}
+.entry:focus-visible{outline:3px solid var(--teal-soft); outline-offset:2px}
+.entry .big{
+  font-family:"Noto Serif TC","Songti TC",serif; font-weight:900; color:var(--teal);
+  font-size:clamp(28px,5.5vw,40px); line-height:1.25; display:block;
+  min-height:1.25em; flex:none;
+}
+.entry .desc{display:block; margin-top:6px; color:var(--muted); font-size:16px; max-width:34em}
+.entry .go{display:inline-block; margin-top:auto; padding-top:14px; font-weight:900; color:var(--teal)}
+.entry .soon{
+  position:absolute; top:18px; right:18px; font-size:14px; font-weight:900;
+  background:var(--teal-soft); color:var(--ink); border:2px solid var(--teal);
+  border-radius:999px; padding:2px 12px;
+}
+@media (max-width:760px){ .entries{grid-template-columns:1fr} }
+.wrong-entry{
+  width:100%; margin-top:14px; text-align:left; background:var(--panel);
+  border:2px dashed var(--coral); color:var(--ink); border-radius:18px; padding:16px 22px;
+  font-weight:900; font-size:19px; display:flex; justify-content:space-between; align-items:center; gap:10px;
+}
+.wrong-entry .count{
+  background:var(--coral); color:#fff; border-radius:999px; min-width:32px;
+  text-align:center; padding:2px 10px; font-size:16px;
+}
+.wrong-entry .hint{font-weight:500; color:var(--muted); font-size:15px; display:block}
+
+/* ---------- 返回列 ---------- */
+.backbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:4px}
+.backbar .spacer{flex:1}
+.starchip{
+  background:var(--teal-soft); border:2px solid var(--teal); color:var(--ink);
+  border-radius:999px; padding:4px 14px; font-weight:900; font-size:15px;
+}
+.starchip .star{color:var(--gold)}
+
+/* ---------- 課文詞語：選課 + 四部分 ---------- */
+.lessons{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0}
+.lesson-btn{
+  border:2px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:18px; padding:16px 18px; text-align:left;
+}
+.lesson-btn .t{font-family:"Noto Serif TC",serif; font-weight:900; font-size:22px; display:block; line-height:1.35}
+.lesson-btn .s{color:var(--muted); font-size:15px; display:block; margin-top:2px}
+.lesson-btn[aria-pressed="true"]{border-color:var(--teal); background:var(--teal-soft)}
+.lesson-btn[aria-pressed="true"] .s{color:var(--teal)}
+.lesson-btn.wide{grid-column:1 / -1}
+.lesson-btn:disabled{opacity:.62; cursor:default}
+.soon-tag{
+  display:inline-block; margin-left:10px; vertical-align:middle;
+  font-size:14px; font-weight:900; background:var(--teal-soft); color:var(--ink);
+  border:2px solid var(--teal); border-radius:999px; padding:1px 12px;
+}
+.wordtable{background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:8px 20px; margin:0 0 18px}
+.wordtable .row{display:flex; gap:16px; padding:10px 0; border-bottom:1px dashed var(--line)}
+.wordtable .row:last-child{border-bottom:none}
+.wordtable .w{font-family:"Noto Serif TC",serif; font-weight:900; font-size:20px; min-width:5.2em; color:var(--teal)}
+.wordtable .d{color:var(--ink)}
+.partgrid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:6px}
+.part{
+  text-align:left; border:2px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:20px; padding:20px 22px; box-shadow:0 3px 10px rgba(14,69,64,.06);
+}
+.part .num{
+  display:inline-block; width:30px; height:30px; line-height:30px; text-align:center;
+  border-radius:50%; background:var(--teal); color:#fff; font-weight:900; margin-bottom:8px;
+}
+.part .t{font-family:"Noto Serif TC",serif; font-weight:900; font-size:25px; display:block; line-height:1.3}
+.part .s{color:var(--muted); display:block; margin-top:4px; font-size:16px}
+.part .n{display:inline-block; margin-top:10px; font-weight:900; color:var(--teal); font-size:15px}
+
+/* ---------- 語文運用專題 ---------- */
+.topics{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0}
+.topic{
+  border:2px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:18px; padding:18px; text-align:left; position:relative;
+}
+.topic .num{
+  display:inline-block; width:30px; height:30px; line-height:30px; text-align:center;
+  border-radius:50%; background:var(--teal); color:#fff; font-weight:900; margin-bottom:8px;
+}
+.topic:disabled .num{background:var(--muted)}
+.topic .t{font-family:"Noto Serif TC",serif; font-weight:900; font-size:24px; display:block; line-height:1.3}
+.topic .s{color:var(--muted); font-size:15px; display:block; margin-top:4px}
+.topic:disabled{opacity:.62; cursor:default}
+.topic .soon-tag{margin-left:0; margin-top:8px}
+.catgrid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0 18px}
+.catcard{background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:18px 20px}
+.catcard h3{font-family:"Noto Serif TC",serif; font-weight:900; font-size:22px; margin:0 0 6px; color:var(--teal)}
+.catcard p{margin:0 0 8px}
+.catcard .formula{
+  background:var(--teal-soft); border-radius:12px; padding:10px 14px;
+  font-weight:900; text-align:center; margin:10px 0;
+}
+.catcard .eg{color:var(--muted); margin:0}
+.catcard .eg b{color:var(--coral)}
+
+/* 成語表例句 / 人物描寫 */
+.wordtable .eg{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+.wordtable .eg b{color:var(--coral)}
+.passage{
+  background:var(--panel2); border:2px solid var(--line); border-radius:16px;
+  padding:18px 20px; font-size:19px; line-height:1.8; margin:0 0 18px;
+}
+.methodgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 6px}
+.method-btn{
+  border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+  border-radius:14px; padding:13px 16px; font-size:19px; font-weight:900; min-height:56px;
+}
+.method-btn[aria-pressed="true"]{border-color:var(--teal); background:var(--teal-soft); color:var(--teal)}
+.method-btn.right{background:var(--good-soft); border-color:var(--good); color:var(--good)}
+.method-btn.wrong{background:var(--bad-soft); border-color:var(--bad); color:var(--bad)}
+.method-btn:disabled{cursor:default; opacity:.95}
+@media (max-width:560px){ .methodgrid{grid-template-columns:1fr 1fr} }
+
+/* ---------- 語文運用專題（近義詞／字辨／疊詞等） ---------- */
+.src-tag{
+  display:inline-block; margin-left:10px; vertical-align:middle;
+  font-size:14px; font-weight:900; background:var(--teal-soft); color:var(--ink);
+  border:2px solid var(--teal); border-radius:999px; padding:1px 12px;
+}
+.wordpool{display:flex; flex-wrap:wrap; gap:10px}
+.wordbtn{
+  border-radius:14px; border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+  font-family:"Noto Serif TC",serif; font-weight:900; font-size:22px; padding:10px 18px; min-height:56px;
+}
+.wordbtn:hover:not(:disabled){border-color:var(--teal)}
+.wordbtn.used{opacity:.25}
+.wordbtn.right{background:var(--good-soft); border-color:var(--good); color:var(--good)}
+.wordbtn.wrong{background:var(--bad-soft); border-color:var(--bad); color:var(--bad)}
+.wordbtn:disabled{cursor:default}
+
+/* ---------- 即將推出 ---------- */
+.placeholder{
+  background:var(--panel); border:2px dashed var(--line); border-radius:24px;
+  padding:56px 24px; text-align:center; margin-top:18px;
+}
+.placeholder .big{font-family:"Noto Serif TC",serif; font-weight:900; font-size:clamp(30px,6vw,42px); margin:0 0 8px}
+.placeholder p{color:var(--muted); margin:0}
+
+/* ---------- 練習 ---------- */
+.quizbox{
+  background:var(--panel); border:2px solid var(--line); border-radius:22px;
+  padding:22px; box-shadow:var(--shadow); margin-top:14px;
+}
+.qmeta{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:var(--muted); font-weight:700; font-size:15px}
+.bar{height:10px; background:var(--teal-soft); border-radius:999px; margin:10px 0 18px; overflow:hidden}
+.bar i{display:block; height:100%; width:0; background:var(--teal); border-radius:999px; transition:width .35s ease}
+.qtext{font-size:clamp(19px,3.6vw,23px); font-weight:700; line-height:1.65; margin:0 0 18px}
+.qtext .blank{color:var(--coral); letter-spacing:.08em}
+.qtext .target{color:var(--teal); font-family:"Noto Serif TC",serif; font-size:1.25em}
+.qhint{color:var(--muted); margin:-8px 0 16px; font-size:16px}
+.opts{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.opts.single{grid-template-columns:1fr}
+.opt{
+  text-align:left; background:var(--panel2); border:2px solid var(--line); color:var(--ink);
+  border-radius:14px; padding:13px 16px; font-size:18px; font-weight:700; min-height:56px;
+}
+.opt .letter{
+  display:inline-block; width:28px; height:28px; line-height:28px; text-align:center;
+  border-radius:50%; background:var(--teal-soft); color:var(--teal); margin-right:10px; font-size:15px; flex:none;
+}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt.right{background:var(--good-soft); border-color:var(--good)}
+.opt.right .letter{background:var(--good); color:#fff}
+.opt.wrong{background:var(--bad-soft); border-color:var(--bad)}
+.opt.wrong .letter{background:var(--bad); color:#fff}
+.opt:disabled{cursor:default; opacity:.95}
+
+/* 選字 */
+.slots{display:flex; gap:10px; margin:0 0 18px; flex-wrap:wrap}
+.slot{
+  width:62px; height:62px; border-radius:14px; border:2px dashed var(--teal);
+  background:var(--teal-soft); color:var(--teal-dark);
+  font-family:"Noto Serif TC",serif; font-weight:900; font-size:30px;
+  display:flex; align-items:center; justify-content:center; padding:0;
+}
+.slot.filled{border-style:solid; background:var(--panel)}
+.slot.right{background:var(--good-soft); border-color:var(--good); color:var(--good)}
+.slot.wrong{background:var(--bad-soft); border-color:var(--bad); color:var(--bad)}
+.charpool{display:flex; flex-wrap:wrap; gap:10px}
+.charbtn{
+  width:58px; height:58px; border-radius:14px; border:2px solid var(--line);
+  background:var(--panel2); color:var(--ink);
+  font-family:"Noto Serif TC",serif; font-weight:900; font-size:27px; padding:0;
+}
+.charbtn:hover:not(:disabled){border-color:var(--teal)}
+.charbtn.used{opacity:.25}
+.charbtn:disabled{cursor:default}
+
+/* 寫字 */
+.write-row{display:flex; gap:10px; flex-wrap:wrap}
+.write-input{
+  flex:1 1 220px; min-height:58px; border:2px solid var(--teal); border-radius:14px;
+  background:var(--panel2); color:var(--ink); padding:10px 16px;
+  font-family:"Noto Serif TC",serif; font-weight:900; font-size:26px; letter-spacing:.12em;
+}
+.write-input.right{border-color:var(--good); background:var(--good-soft)}
+.write-input.wrong{border-color:var(--bad); background:var(--bad-soft)}
+.write-input:disabled{opacity:.95}
+.defhint{
+  background:var(--teal-soft); border-radius:12px; padding:10px 16px; margin:0 0 16px; font-size:16px;
+}
+
+.feedback{border-radius:14px; padding:14px 18px; margin-top:16px; display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--good-soft)}
+.feedback.bad{background:var(--bad-soft)}
+.feedback p{margin:0}
+.feedback .verdict{font-weight:900; font-size:19px; margin-bottom:4px}
+.feedback b{color:var(--coral)}
+.quizfoot{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+.result{text-align:center; padding:10px 0 4px}
+.result .big{font-family:"Noto Serif TC",serif; font-size:clamp(26px,5vw,36px); font-weight:900; margin:0 0 6px}
+.result .stars{font-size:26px; color:var(--gold); letter-spacing:.14em; margin:6px 0; word-break:break-all}
+.result p{color:var(--muted); margin:0 0 6px}
+.empty{
+  background:var(--panel); border:2px dashed var(--line); border-radius:20px;
+  padding:34px 22px; text-align:center; color:var(--muted); margin-top:14px;
+}
+.empty .big{font-size:22px; font-weight:900; color:var(--ink); margin:0 0 6px}
+.empty p{margin:0}
+footer{color:var(--muted); font-size:14px; text-align:center; margin-top:44px}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.pop{display:inline-block; animation:pop .45s ease}
+@media (max-width:560px){
+  .entries,.lessons,.partgrid,.topics,.catgrid{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}
+  .hero svg.art{opacity:.35}
+  .quizbox{padding:18px 16px}
+  .slot{width:54px;height:54px;font-size:26px}
+  .charbtn{width:52px;height:52px;font-size:24px}
+  .wordtable .row{flex-direction:column;gap:0}
+  .wordtable .w{min-width:0}
+}
+
+/* ---------- 男拔配色（深藍／白色／紅色，淨配色不用校徽）——預設配色，白底 ---------- */
+html[data-theme="dbs"]{
+  --bg:#ffffff; --panel:#ffffff; --panel2:#f2f5fa; --ink:#10233f; --muted:#5a6b82;
+  --teal:#0a2a5e; --teal-dark:#071a3a; --teal-soft:#dbe6f5;
+  --coral:#c8102e; --coral-soft:#fbe3e7; --gold:#a30d26; --gold-soft:#fbe3e7;
+  --line:#b9cbe4; --shadow:0 10px 28px rgba(7,26,58,.14);
+}
+html[data-theme="dbs"] .hero{background:linear-gradient(150deg,#071a3a 0%,#0a2a5e 58%,#123a7a 100%); color:#ffffff}
+html[data-theme="dbs"] .hero .kicker{color:#ffb3c0}
+html[data-theme="dbs"] .hero p.sub{color:#dbe6f5}
+html[data-theme="dbs"] .hero svg.art circle{fill:#e63950}
+html[data-theme="dbs"] .hero svg.art path:nth-of-type(1){fill:#0a2a5e}
+html[data-theme="dbs"] .hero svg.art path:nth-of-type(2){fill:#071a3a}
+html[data-theme="dbs"] .hero svg.art path:nth-of-type(3),
+html[data-theme="dbs"] .hero svg.art path:nth-of-type(4){stroke:#9db9e2}
+html[data-theme="dbs"] .chip .star{color:#ff8fa0}
+button.chip.theme-toggle{min-height:44px}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important; transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 首頁 ================= -->
+  <section class="view active" id="view-home">
+    <header class="hero">
+      <svg class="art" viewBox="0 0 380 190" aria-hidden="true">
+        <circle cx="308" cy="46" r="26" fill="#ffc95e" opacity=".9"/>
+        <path d="M0 190 L90 70 L150 140 L225 45 L300 130 L380 60 L380 190 Z" fill="#08332f" opacity=".55"/>
+        <path d="M0 190 L60 115 L130 165 L210 95 L285 160 L380 105 L380 190 Z" fill="#062723" opacity=".7"/>
+        <path d="M40 190 q6-52 -4-84 M52 190 q10-44 2-72" stroke="#a9d8cb" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M36 118 q-16-10-26-4 M38 132 q16-12 28-6" stroke="#a9d8cb" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <p class="kicker">語文加油站 · P.5</p>
+      <h1>中文温習站</h1>
+      <p class="sub">選擇一個部分開始温習。答對題目可以得到星星，答錯的題目會收進錯題簿，之後可以重練。</p>
+      <div class="chips">
+        <span class="chip"><span class="star" id="starIcon">★</span> 我的星星：<span id="starCount">0</span></span>
+      </div>
+    </header>
+
+    <div class="entries">
+      <button type="button" class="entry" data-go="words">
+        <span class="big">課文詞語</span>
+        <span class="desc">第七課、第八課《廉頗和藺相如》共 27 個詞語，第十一課《小祈的新校服》即將推出。四種練習：配對解釋、詞語填充、選字、寫字填充。</span>
+        <span class="go">開始練習 →</span>
+      </button>
+      <button type="button" class="entry" data-go="idiom">
+        <span class="big">成語</span>
+        <span class="desc">《樂思成語練功房》九個單元，共 72 個成語。四種練習：配對解釋、成語填充、選字、寫字填充。</span>
+        <span class="go">開始練習 →</span>
+      </button>
+      <button type="button" class="entry" data-go="usage">
+        <span class="big">語文運用</span>
+        <span class="desc">九個專題全部可以練習：量詞、人物描寫、説明手法、疊詞、標點符號、論證手法、修辭、近義詞、字辨。</span>
+        <span class="go">開始練習 →</span>
+      </button>
+    </div>
+
+    <button type="button" class="wrong-entry" data-go="wrong">
+      <span>錯題重練<span class="hint">答錯的題目會收在這裏，重練答對就會離開錯題簿。</span></span>
+      <span class="count" id="wrongCountHome" hidden>0</span>
+    </button>
+  </section>
+
+  <!-- ================= 課文詞語 ================= -->
+  <section class="view" id="view-words">
+    <div class="backbar">
+      <button type="button" class="btn" data-go="home">← 返回首頁</button>
+      <span class="spacer"></span>
+      <span class="starchip"><span class="star">★</span> <span class="starNum">0</span></span>
+    </div>
+    <h2 class="sec">課文詞語</h2>
+    <p class="lead">先選擇課文，再選擇練習部分。每個詞語有六句句子，填充、選字、寫字每次隨機抽選，連續做五次句子不會重複。做練習之前，可以先打開詞語表温習一次。第十一課即將推出，暫未開放練習。</p>
+
+    <div class="lessons" role="group" aria-label="選擇課文">
+      <button type="button" class="lesson-btn" data-lesson="l7" aria-pressed="true">
+        <span class="t">第七課《廉頗和藺相如（上）》</span>
+        <span class="s">16 個詞語</span>
+      </button>
+      <button type="button" class="lesson-btn" data-lesson="l8" aria-pressed="false">
+        <span class="t">第八課《廉頗和藺相如（下）》</span>
+        <span class="s">11 個詞語</span>
+      </button>
+      <button type="button" class="lesson-btn wide" data-lesson="l11" aria-pressed="false" disabled>
+        <span class="t">第十一課《小祈的新校服》<span class="soon-tag">即將推出</span></span>
+        <span class="s">16 個詞語 · 暫未開放練習</span>
+      </button>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <button type="button" class="btn" id="toggleTable" aria-expanded="false">查看詞語表</button>
+    </div>
+    <div class="wordtable" id="wordTable" hidden></div>
+
+    <div class="partgrid">
+      <button type="button" class="part" data-section="words" data-part="match">
+        <span class="num">1</span>
+        <span class="t">配對詞語解釋</span>
+        <span class="s">把詞語和正確的解釋配對起來。</span>
+        <span class="n" data-count="words"></span>
+      </button>
+      <button type="button" class="part" data-section="words" data-part="fill">
+        <span class="num">2</span>
+        <span class="t">詞語填充</span>
+        <span class="s">從四個詞語中，選出最適合填入句子的一個。</span>
+        <span class="n" data-count="words"></span>
+      </button>
+      <button type="button" class="part" data-section="words" data-part="pick">
+        <span class="num">3</span>
+        <span class="t">選字</span>
+        <span class="s">在一堆字裏，按次序選出句子需要的字。</span>
+        <span class="n" data-count="words"></span>
+      </button>
+      <button type="button" class="part" data-section="words" data-part="write">
+        <span class="num">4</span>
+        <span class="t">寫字填充</span>
+        <span class="s">自己打字寫出詞語，完成句子。</span>
+        <span class="n" data-count="words"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= 練習 ================= -->
+  <section class="view" id="view-exercise">
+    <div class="backbar">
+      <button type="button" class="btn" id="exerciseBack">← 返回</button>
+      <span class="spacer"></span>
+      <span class="starchip"><span class="star">★</span> <span class="starNum">0</span></span>
+    </div>
+    <h2 class="sec" id="exerciseTitle">練習</h2>
+    <p class="lead" id="exerciseLead"></p>
+    <div id="quizMount"></div>
+  </section>
+
+  <!-- ================= 成語 ================= -->
+  <section class="view" id="view-idiom">
+    <div class="backbar">
+      <button type="button" class="btn" data-go="home">← 返回首頁</button>
+      <span class="spacer"></span>
+      <span class="starchip"><span class="star">★</span> <span class="starNum">0</span></span>
+    </div>
+    <h2 class="sec">成語</h2>
+    <p class="lead">《樂思成語練功房》五年級。先選擇單元，再選擇練習部分。每個成語有六句句子，填充、選字、寫字每次隨機抽選，連續做五次句子不會重複。做練習之前，可以先打開成語表温習一次。</p>
+
+    <div class="lessons" role="group" aria-label="選擇成語單元">
+      <button type="button" class="lesson-btn" data-unit="u1" aria-pressed="false">
+        <span class="t">單元一</span>
+        <span class="s">《樂思成語練功房》P.4–9 · 8 個成語</span>
+      </button>
+      <button type="button" class="lesson-btn" data-unit="u2" aria-pressed="false">
+        <span class="t">單元二</span>
+        <span class="s">《樂思成語練功房》P.11–15 · 7 個成語</span>
+      </button>
+      <button type="button" class="lesson-btn" data-unit="u3" aria-pressed="false">
+        <span class="t">單元三</span>
+        <span class="s">《樂思成語練功房》P.18–23 · 7 個成語</span>
+      </button>
+      <button type="button" class="lesson-btn" data-unit="u4" aria-pressed="false">
+        <span class="t">單元四</span>
+        <span class="s">《樂思成語練功房》P.25–30 · 9 個成語</span>
+      </button>
+      <button type="button" class="lesson-btn" data-unit="u5" aria-pressed="true">
+        <span class="t">單元五</span>
+        <span class="s">《樂思成語練功房》P.32–37 · 9 個成語</span>
+      </button>
+      <button type="button" class="lesson-btn" data-unit="u6" aria-pressed="false">
+        <span class="t">單元六</span>
+        <span class="s">《樂思成語練功房》P.39–43 · 7 個成語</span>
+      </button>
+      <button type="button" class="lesson-btn" data-unit="u7" aria-pressed="false">
+        <span class="t">單元七</span>
+        <span class="s">《樂思成語練功房》P.46–51 · 6 個成語</span>
+      </button>
+      <button type="button" class="lesson-btn" data-unit="u8" aria-pressed="false">
+        <span class="t">單元八</span>
+        <span class="s">《樂思成語練功房》P.53–58 · 11 個成語</span>
+      </button>
+      <button type="button" class="lesson-btn" data-unit="u9" aria-pressed="false">
+        <span class="t">單元九</span>
+        <span class="s">《樂思成語練功房》P.61–66 · 8 個成語</span>
+      </button>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <button type="button" class="btn" id="toggleIdiomTable" aria-expanded="false">查看成語表</button>
+    </div>
+    <div class="wordtable" id="idiomTable" hidden></div>
+
+    <div class="partgrid">
+      <button type="button" class="part" data-section="idiom" data-part="match">
+        <span class="num">1</span>
+        <span class="t">配對成語解釋</span>
+        <span class="s">把成語和正確的解釋配對起來。</span>
+        <span class="n" data-count="idiom"></span>
+      </button>
+      <button type="button" class="part" data-section="idiom" data-part="fill">
+        <span class="num">2</span>
+        <span class="t">成語填充</span>
+        <span class="s">從四個成語中，選出最適合填入句子的一個。</span>
+        <span class="n" data-count="idiom"></span>
+      </button>
+      <button type="button" class="part" data-section="idiom" data-part="pick">
+        <span class="num">3</span>
+        <span class="t">選字</span>
+        <span class="s">在一堆字裏，選出句子需要的四個字。</span>
+        <span class="n" data-count="idiom"></span>
+      </button>
+      <button type="button" class="part" data-section="idiom" data-part="write">
+        <span class="num">4</span>
+        <span class="t">寫字填充</span>
+        <span class="s">自己打字寫出成語，完成句子。</span>
+        <span class="n" data-count="idiom"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= 語文運用 ================= -->
+  <section class="view" id="view-usage">
+    <div class="backbar">
+      <button type="button" class="btn" data-go="home">← 返回首頁</button>
+      <span class="spacer"></span>
+      <span class="starchip"><span class="star">★</span> <span class="starNum">0</span></span>
+    </div>
+    <h2 class="sec">語文運用</h2>
+    <p class="lead">按次序選擇專題練習。近義詞和字辨按補充練習紙分組，標籤寫明補工5／6／7／8，入面寫明考邊幾組；其餘專題標明工作紙編號。</p>
+    <div class="topics">
+      <button type="button" class="topic" data-go="liangci">
+        <span class="num">1</span>
+        <span class="t">量詞</span>
+        <span class="s">16 個量詞：配對、填充、寫字、選填挑戰。</span>
+      </button>
+      <button type="button" class="topic" data-go="renwu">
+        <span class="num">2</span>
+        <span class="t">人物描寫</span>
+        <span class="s">外貌、語言、動作、心理四種方法，題庫 30 段，每次抽 6 段，連續做五次不重複。</span>
+      </button>
+      <button type="button" class="topic" data-go="shuoming">
+        <span class="num">3</span>
+        <span class="t">説明手法</span>
+        <span class="s">工作紙6 · 引用、數字、比喻、比較、舉例、分類六種，題庫 30 段，每次抽 6 段。</span>
+      </button>
+      <button type="button" class="topic" data-go="dieci">
+        <span class="num">4</span>
+        <span class="t">疊詞</span>
+        <span class="s">工作紙7 · 21 個疊詞，AA 與 ABB 分組選填，每詞只可用一次。</span>
+      </button>
+      <button type="button" class="topic" data-go="biaodian">
+        <span class="num">5</span>
+        <span class="t">標點符號</span>
+        <span class="s">工作紙7 · 破折號、省略號、分號，題庫 45 題，每次抽 9 題。</span>
+      </button>
+      <button type="button" class="topic" data-go="lunzheng">
+        <span class="num">6</span>
+        <span class="t">論證手法</span>
+        <span class="s">工作紙8 · 論點、論據、正反、舉例、引用、比喻，題庫 20 段，每次抽 4 段。</span>
+      </button>
+      <button type="button" class="topic" data-go="xiuci">
+        <span class="num">7</span>
+        <span class="t">修辭</span>
+        <span class="s">工作紙9 · 明喻、暗喻、借喻、設問、反問、疑問、排比、擬人、反復，題庫 50 句，每次抽 10 句。</span>
+      </button>
+      <button type="button" class="topic" data-go="jinyi">
+        <span class="num">8</span>
+        <span class="t">近義詞</span>
+        <span class="s">補工5、補工8 · 六組近義詞，先講解分別，再選填，每詞只可用一次。</span>
+      </button>
+      <button type="button" class="topic" data-go="zibian">
+        <span class="num">9</span>
+        <span class="t">字辨</span>
+        <span class="s">補工6、補工7 · 六組形近字，先講解意思和常見詞，再辨字填充。</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= 語文運用：量詞 ================= -->
+  <section class="view" id="view-liangci">
+    <div class="backbar">
+      <button type="button" class="btn" data-go="usage">← 返回語文運用</button>
+      <span class="spacer"></span>
+      <span class="starchip"><span class="star">★</span> <span class="starNum">0</span></span>
+    </div>
+    <h2 class="sec">量詞</h2>
+    <p class="lead">先分清楚兩類量詞，再開始練習。每個量詞有六句句子，每次隨機抽選，連續做五次句子不會重複。做練習之前，可以先打開量詞表温習一次。</p>
+
+    <div class="catgrid">
+      <div class="catcard">
+        <h3>A. 物量詞</h3>
+        <p>表示事物的單位。</p>
+        <p class="formula">數詞 ＋ 量詞 ＋ 名詞</p>
+        <p class="eg">如：一<b>所</b>學校、兩<b>根</b>繩子、一<b>門</b>學問、一<b>串</b>鑰匙。</p>
+      </div>
+      <div class="catcard">
+        <h3>B. 動量詞</h3>
+        <p>表示行為動作的單位。</p>
+        <p class="formula">動詞 ＋ 數詞 ＋ 量詞</p>
+        <p class="eg">如：大吃一<b>驚</b>、讀三<b>遍</b>、責罵一<b>頓</b>、白走一<b>趟</b>。</p>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <button type="button" class="btn" id="toggleLiangciTable" aria-expanded="false">查看量詞表</button>
+    </div>
+    <div class="wordtable" id="liangciTable" hidden></div>
+
+    <div class="partgrid">
+      <button type="button" class="part" data-section="usage" data-part="match">
+        <span class="num">1</span>
+        <span class="t">配對量詞</span>
+        <span class="s">把量詞和名詞或動作正確配對。</span>
+        <span class="n" data-count="usage"></span>
+      </button>
+      <button type="button" class="part" data-section="usage" data-part="fill">
+        <span class="num">2</span>
+        <span class="t">量詞填充</span>
+        <span class="s">從四個量詞中，選出最適合填入句子的一個。</span>
+        <span class="n" data-count="usage"></span>
+      </button>
+      <button type="button" class="part" data-section="usage" data-part="write">
+        <span class="num">3</span>
+        <span class="t">寫字填充</span>
+        <span class="s">自己打字寫出量詞，完成句子。</span>
+        <span class="n" data-count="usage"></span>
+      </button>
+      <button type="button" class="part" data-section="usage" data-part="once">
+        <span class="num">4</span>
+        <span class="t">選填挑戰</span>
+        <span class="s">詞庫裏有 16 個量詞，每個只可用一次，用過的會離開詞庫。</span>
+        <span class="n" data-count="usage"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= 語文運用：人物描寫 ================= -->
+  <section class="view" id="view-renwu">
+    <div class="backbar">
+      <button type="button" class="btn" data-go="usage">← 返回語文運用</button>
+      <span class="spacer"></span>
+      <span class="starchip"><span class="star">★</span> <span class="starNum">0</span></span>
+    </div>
+    <h2 class="sec">人物描寫</h2>
+    <p class="lead">人物描寫有四種方法。先看清楚每種方法的分別，再做練習：讀一段文字，選出用到的描寫方法（可以多選），再選出反映的人物性格或特點。題庫共 30 段，每次抽 6 段，連續做五次不會重複。</p>
+
+    <div class="catgrid">
+      <div class="catcard">
+        <h3>外貌描寫</h3>
+        <p>描寫人物的容貌、身材和衣着打扮，讓讀者想像到人物的樣子。</p>
+        <p class="eg">例：她扎着馬尾，眼睛明亮，穿着整齊的校服。</p>
+      </div>
+      <div class="catcard">
+        <h3>語言描寫</h3>
+        <p>描寫人物説的話，從説話內容和語氣看出人物的性格。</p>
+        <p class="eg">例：媽媽温和地説：「慢慢吃，不用急，飯菜還有很多。」</p>
+      </div>
+      <div class="catcard">
+        <h3>動作描寫</h3>
+        <p>描寫人物的行為舉動，從一連串動作看出人物的性格。</p>
+        <p class="eg">例：他彎下腰，拾起地上的紙屑，放進垃圾箱裏。</p>
+      </div>
+      <div class="catcard">
+        <h3>心理描寫</h3>
+        <p>描寫人物內心的想法和感受，讓讀者知道人物心裏在想甚麼。</p>
+        <p class="eg">例：他心想：明天就要比賽了，我一定要盡力而為。</p>
+      </div>
+    </div>
+
+    <div id="renwuMount"></div>
+  </section>
+
+  <!-- ================= 語文運用：專題（近義詞／字辨／説明手法／疊詞／標點符號／論證手法／修辭） ================= -->
+  <section class="view" id="view-topic">
+    <div class="backbar">
+      <button type="button" class="btn" data-go="usage">← 返回語文運用</button>
+      <span class="spacer"></span>
+      <span class="starchip"><span class="star">★</span> <span class="starNum">0</span></span>
+    </div>
+    <h2 class="sec" id="topicTitle">專題</h2>
+    <p class="lead" id="topicLead"></p>
+    <div id="topicMount"></div>
+  </section>
+
+  <!-- ================= 錯題重練 ================= -->
+  <section class="view" id="view-wrong">
+    <div class="backbar">
+      <button type="button" class="btn" data-go="home">← 返回首頁</button>
+      <span class="spacer"></span>
+      <span class="starchip"><span class="star">★</span> <span class="starNum">0</span></span>
+    </div>
+    <h2 class="sec">錯題重練</h2>
+    <p class="lead">答錯的題目會收在這裏。重練答對了，題目就會離開錯題簿。</p>
+    <div id="wrongMount"></div>
+  </section>
+
+  <footer>語文加油站 P.5</footer>
+</div>
+
+<script src="students.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="store.js"></script>
+<script src="auth.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
